@@ -82,6 +82,7 @@ function SignInForm() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
+    let navigating = false;
 
     try {
       const response = await apiClient.auth.login({
@@ -102,6 +103,10 @@ function SignInForm() {
 
       toast(`Welcome back${response.name ? `, ${response.name}` : ""}!`, "success");
 
+      // Keep the button in its "Signing In..." state until the next page shows up:
+      // the first visit to a dashboard can take several seconds to compile in
+      // dev, and a button that snaps back to "Sign In" looks like nothing happened.
+      navigating = true;
       router.push(redirectParam || `/dashboard/${response.role}`);
       return;
     } catch (err: unknown) {
@@ -111,7 +116,7 @@ function SignInForm() {
         toast(err instanceof Error && err.message ? err.message : "Sign in failed.", "error");
       }
     } finally {
-      setLoading(false);
+      if (!navigating) setLoading(false);
     }
   }
 
