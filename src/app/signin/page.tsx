@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
+import { useEffect, useRef, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { AuthShell } from "@/components/auth/AuthShell";
@@ -66,6 +66,15 @@ function SignInForm() {
   const setSession = useSession((s) => s.setSession);
   const roleParam = searchParams.get("role");
 
+  // Fallback if the dashboard never opens after a successful sign-in (e.g. the
+  // dashboard guard didn't get the session cookie and sent us back here): stop
+  // the spinner and say so, instead of showing "Signing In..." forever.
+  // Leaving this page for the dashboard unmounts it and cancels the timer.
+  const navTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (navTimer.current) clearTimeout(navTimer.current);
+  }, []);
+
   // Prefill from "Remember me" (a ?role= link, e.g. "sign in as sponsor", still wins for the tab).
   useEffect(() => {
     const saved = readRemembered();
@@ -108,6 +117,11 @@ function SignInForm() {
       // dev, and a button that snaps back to "Sign In" looks like nothing happened.
       navigating = true;
       router.push(redirectParam || `/dashboard/${response.role}`);
+      if (navTimer.current) clearTimeout(navTimer.current);
+      navTimer.current = setTimeout(() => {
+        setLoading(false);
+        toast("Signed in, but your dashboard didn't open. Please refresh the page and try again.", "error");
+      }, 15000);
       return;
     } catch (err: unknown) {
       if (err instanceof ApiError && err.status === 0) {

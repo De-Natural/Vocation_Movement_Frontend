@@ -68,10 +68,16 @@ export interface RequestOptions extends RequestInit {
   blob?: boolean;
 }
 
-// Empty by default: requests go to same-origin /api/*, which next.config.mjs
-// proxies to the backend (BACKEND_URL). Only set NEXT_PUBLIC_API_URL to bypass
-// the proxy and call the API cross-origin.
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
+// Always same-origin: the browser calls this site's own /api/*, and
+// src/middleware.ts proxies it to the backend (BACKEND_URL, server-side only).
+// This is required, not an optimisation: the backend's login cookies
+// (vm_role, vm_refresh) only land on this site's domain when the response comes
+// back through the proxy. Calling the backend's URL directly from the browser
+// puts them on the backend's domain instead, so the dashboard guard never sees
+// vm_role and bounces every sign-in back to /signin — and phones that block
+// third-party cookies lose the session entirely. So there is deliberately no
+// NEXT_PUBLIC_API_URL override here.
+const API_BASE_URL = "";
 
 let isRefreshing = false;
 let failedQueue: Array<{
