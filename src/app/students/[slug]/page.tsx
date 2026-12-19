@@ -179,17 +179,18 @@ export default function StudentProfilePage({ params }: { params: { slug: string 
             <div className="flex flex-col gap-6 md:flex-row md:items-start">
               {/* Photo */}
               <div className="relative h-40 w-40 shrink-0 overflow-hidden rounded-card shadow-card md:h-48 md:w-48">
-                {student.photo ? (
+                {/* Initials sit underneath; the photo covers them, or hides itself if it can't load. */}
+                <div className="flex h-full w-full items-center justify-center bg-warm">
+                  <Avatar name={student.name} size="xl" />
+                </div>
+                {student.photo && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={mediaUrl(student.photo)}
                     alt={`Photo of ${student.name}, ${student.formationStage}`}
-                    className="h-full w-full object-cover"
+                    className="absolute inset-0 h-full w-full object-cover"
+                    onError={(e) => (e.currentTarget.style.display = "none")}
                   />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-warm">
-                    <Avatar name={student.name} size="xl" />
-                  </div>
                 )}
               </div>
 

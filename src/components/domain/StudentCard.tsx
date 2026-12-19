@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -10,14 +11,16 @@ import { Button } from "@/components/ui/Button";
 import { HeartHandIcon, UsersIcon } from "@/components/ui/icons";
 import { formatCurrency, pct } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { mediaUrl } from "@/lib/media";
+import { isUploadedMedia, mediaUrl } from "@/lib/media";
 
 /** Student photo, or an initials tile when none has been uploaded. */
 function StudentPhoto({ student, sizes, className }: { student: Student; sizes: string; className?: string }) {
   const src = mediaUrl(student.photo);
-  if (!src) {
+  // Show initials if the photo can't be loaded (deleted / old local-only file).
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  if (!src || failedSrc === src) {
     const initials = student.name
-      .split(/s+/)
+      .split(/\s+/)
       .filter(Boolean)
       .slice(0, 2)
       .map((p) => p[0]?.toUpperCase())
@@ -34,8 +37,8 @@ function StudentPhoto({ student, sizes, className }: { student: Student; sizes: 
       alt={`Photo of ${student.name}, ${student.formationStage}`}
       fill
       sizes={sizes}
-      // Uploaded files are proxied from the backend; skip the optimizer for them.
-      unoptimized={src.startsWith("/storage/")}
+      unoptimized={isUploadedMedia(src)}
+      onError={() => setFailedSrc(src)}
       className={cn("object-cover", className)}
     />
   );

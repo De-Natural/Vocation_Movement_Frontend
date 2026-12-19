@@ -23,6 +23,7 @@ import { useSession } from "@/lib/store";
 import { apiClient, ApiError } from "@/lib/api-client";
 import { formatCurrency } from "@/lib/format";
 import { publicApi } from "@/lib/public-api";
+import { shrinkImage } from "@/lib/shrink-image";
 import type { BillCategory } from "@/lib/types";
 
 type Role = "student" | "sponsor";
@@ -433,7 +434,7 @@ export function RegisterFlow() {
         // Uploads need the session cookies, so they run after login.
         if (photo) {
           const fd = new FormData();
-          fd.append("file", photo);
+          fd.append("file", await shrinkImage(photo));
           extras.push(apiClient.post("/api/religious/photo", fd));
         }
         if (admissionLetter) {
