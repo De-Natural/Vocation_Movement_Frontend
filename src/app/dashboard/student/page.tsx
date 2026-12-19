@@ -95,7 +95,12 @@ export default function StudentDashboard() {
           {photo && (
             <div className="absolute inset-0 opacity-20">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photo} alt="" className="h-full w-full object-cover" />
+              <img
+                src={photo}
+                alt=""
+                className="h-full w-full object-cover"
+                onError={(e) => (e.currentTarget.style.display = "none")}
+              />
             </div>
           )}
           <div className="relative flex flex-col items-start gap-5 p-6 sm:flex-row sm:items-center">

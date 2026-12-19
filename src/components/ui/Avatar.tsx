@@ -1,5 +1,8 @@
+"use client";
+
+import { useState } from "react";
 import Image from "next/image";
-import { mediaUrl } from "@/lib/media";
+import { isUploadedMedia, mediaUrl } from "@/lib/media";
 import { cn } from "@/lib/utils";
 import { ShieldIcon } from "./icons";
 
@@ -40,6 +43,10 @@ export function Avatar({
 }) {
   const s = sizeMap[size];
   const ringCls = ring ? "ring-2 ring-white shadow-sm" : "";
+  const url = mediaUrl(src);
+  // A photo that fails to load (deleted file, old local-only upload) falls back
+  // to initials instead of showing a broken image.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
   if (anonymous) {
     return (
@@ -58,15 +65,13 @@ export function Avatar({
     );
   }
 
-  if (src) {
-    const url = mediaUrl(src);
+  if (url && failedUrl !== url) {
     return (
       <div className={cn("relative overflow-hidden rounded-full bg-warm", s.box, ringCls, className)}>
         <Image
           src={url}
-          // Uploaded files are served by the backend via the /storage proxy;
-          // skip the optimizer so it doesn't need to fetch them server-side.
-          unoptimized={url.startsWith("/storage/")}
+          unoptimized={isUploadedMedia(url)}
+          onError={() => setFailedUrl(url)}
           alt={name ? `Photo of ${name}` : "Profile photo"}
           fill
           sizes={`${s.px}px`}

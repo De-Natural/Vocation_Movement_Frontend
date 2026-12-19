@@ -10,6 +10,7 @@ import { GridIcon, LogOutIcon, UploadIcon } from "@/components/ui/icons";
 import { apiClient } from "@/lib/api-client";
 import { apiErrorMessage } from "@/lib/use-api";
 import { useSession } from "@/lib/store";
+import { shrinkImage } from "@/lib/shrink-image";
 import { cn } from "@/lib/utils";
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024; // matches the backend's photo limit
@@ -70,13 +71,16 @@ export function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
       toast("Please choose a JPG, PNG or WebP image.", "warning");
       return;
     }
-    if (file.size > MAX_PHOTO_BYTES) {
+    setUploading(true);
+    // Phone photos are often several MB; shrink first (the server caps uploads).
+    const upload = await shrinkImage(file);
+    if (upload.size > MAX_PHOTO_BYTES) {
+      setUploading(false);
       toast("That image is larger than 5 MB. Please choose a smaller one.", "warning");
       return;
     }
     const form = new FormData();
-    form.append("file", file);
-    setUploading(true);
+    form.append("file", upload);
     try {
       const path = role === "student" ? "/api/religious/photo" : "/api/sponsors/photo";
       const updated = await apiClient.post<{ photo?: string }>(path, form);
