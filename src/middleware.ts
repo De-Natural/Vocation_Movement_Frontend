@@ -13,7 +13,7 @@ import { NextResponse, type NextRequest } from "next/server";
 const DASHBOARD_ROLES = ["student", "sponsor", "admin", "superadmin"] as const;
 
 /** Same value as next.config.mjs (that file's rewrites stay as a fallback). */
-const BACKEND_URL = (process.env.BACKEND_URL || "http://localhost:4000").replace(/\/$/, "");
+const BACKEND_URL = (process.env.BACKEND_URL || "https://vocation-movement-backend-pp7m.vercel.app").replace(/\/$/, "");
 
 /**
  * Same-origin proxy: /api/* and /storage/* are forwarded to the backend.
