@@ -4,7 +4,7 @@
  * That keeps the backend's SameSite=Strict refresh cookie first-party and
  * lets the edge middleware see the `vm_role` session cookie, in dev and prod.
  */
-const BACKEND_URL = (process.env.BACKEND_URL || "http://localhost:4000").replace(/\/$/, "");
+const BACKEND_URL = (process.env.BACKEND_URL || "https://vocation-movement-backend-pp7m.vercel.app").replace(/\/$/, "");
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
